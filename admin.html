@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="tg">
+<head>
+<meta charset="utf-8">
+<title>VÉRNIX — админ</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-60 -102 440 440'%3E%3Cpath fill='%231c3ff0' d='M-60-102h440v440H-60z'/%3E%3Cpath fill='%23fff' d='M0 0h74l122 236h-73zM246 0h74l-77 148h-74z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;500;600;700;800&display=swap">
+<style>
+:root{color-scheme:light;--paper:#f3f5fb;--ink:#05070d;--blue:#1c3ff0;--soft:#4d566b;--line:#c5cddf;--tile:#e2e7f4;--red:#b3122f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--paper);color:var(--ink);font:500 16px/1.5 Geologica,"Segoe UI",Arial,sans-serif}
+h1,h2,h3,p,ol{margin:0}
+h1,h2,h3{font-weight:800;letter-spacing:-.04em;line-height:1.08}
+h1{font-size:clamp(32px,4vw,48px)}h2{font-size:26px}h3{font-size:20px;letter-spacing:-.025em}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--blue)}
+:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border:0;border-radius:30px;background:var(--ink);color:#fff;font-weight:600;text-decoration:none;transition:background .2s}
+.btn:hover{background:var(--blue)}
+.btn.blue{background:var(--blue)}.btn.blue:hover{background:var(--ink)}
+.btn.soft{background:var(--tile);color:var(--ink)}.btn.soft:hover{background:var(--line)}
+.btn.red{background:none;color:var(--red);padding-inline:12px}.btn.red:hover{background:#fbe4e8}
+.btn:disabled{opacity:.5;cursor:default}
+svg{fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;width:22px;height:22px;flex:none}
+
+#app{display:grid;grid-template-columns:250px minmax(0,1fr);min-height:100vh}
+.side{background:var(--ink);color:#fff;padding:28px 18px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh}
+.brand{display:flex;align-items:center;gap:12px;padding:0 12px 26px;font-weight:700;font-size:18px;color:#fff;text-decoration:none}
+.brand svg{width:38px;height:28px;fill:#fff;stroke:none}
+.side button,.side .out{display:flex;align-items:center;gap:12px;min-height:50px;padding:0 14px;border:0;border-radius:16px;background:none;color:#c3cbe0;font-weight:600;text-align:left;text-decoration:none}
+.side button:hover,.side .out:hover{background:#1a2030;color:#fff}
+.side button[aria-current]{background:var(--blue);color:#fff}
+.side i{margin-left:auto;font-style:normal;font-weight:700;font-size:14px;background:#fff;color:var(--ink);border-radius:20px;padding:2px 9px}
+.side .foot{margin-top:auto;display:grid;gap:4px}
+.main{padding:38px clamp(18px,4vw,56px) 80px;max-width:1240px}
+.top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:14px;margin-bottom:26px}
+.note{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px 20px;background:#fff1c9;border-radius:22px;padding:16px 20px;margin-bottom:26px}
+.note p{max-width:70ch}
+
+/* Рақамҳо: як панели бутун */
+.sum{display:grid;grid-template-columns:1.5fr 1fr 1fr 1fr;border-radius:28px;overflow:hidden;margin-bottom:26px;background:#fff}
+.sum div{padding:22px 24px;border-left:1.5px solid var(--paper)}
+.sum div:first-child{background:var(--blue);color:#fff;border:0}
+.sum b{display:block;font-size:44px;font-weight:800;line-height:1;letter-spacing:-.05em}
+.sum div:first-child b{font-size:64px}
+.sum span{display:block;margin-top:8px;font-weight:600}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:18px}
+.chips button{min-height:44px;padding:0 16px;border:0;border-radius:24px;background:var(--tile);font-weight:600}
+.chips button[aria-pressed=true]{background:var(--ink);color:#fff}
+
+.orders{display:grid;gap:12px}
+.order{background:#fff;border-radius:24px;padding:22px 24px;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1.5fr) auto;gap:14px 28px;align-items:start}
+.order.new{box-shadow:inset 6px 0 0 var(--blue)}
+.order time{color:var(--soft);font-size:15px}
+.order h3{overflow-wrap:anywhere;margin-bottom:4px}
+.order dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px}
+.order dt{color:var(--soft)}.order dd{margin:0;font-weight:600;overflow-wrap:anywhere;white-space:pre-wrap}
+.act{display:flex;flex-direction:column;gap:8px;align-items:stretch}
+select,input,textarea{width:100%;background:var(--tile);border:1.5px solid #0000;border-radius:14px;padding:12px 14px;min-height:46px}
+select:focus,input:focus,textarea:focus{outline:0;border-color:var(--ink);background:#fff}
+.none{background:#fff;border-radius:28px;padding:48px 28px;text-align:center}
+.none p{color:var(--soft);margin:10px auto 0;max-width:48ch}
+
+.list{display:grid;gap:12px}
+.item{display:grid;grid-template-columns:128px minmax(0,1fr) auto;gap:20px;align-items:center;background:#fff;border-radius:24px;padding:14px 18px 14px 14px}
+.item.off{opacity:.62}
+.thumb{height:82px;border-radius:14px;background:var(--tile) top center/cover no-repeat;border:4px solid var(--c)}
+.item h3{overflow-wrap:anywhere}.item p{color:var(--soft);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tools{display:flex;gap:6px;align-items:center}
+.ib{width:44px;height:44px;border:0;border-radius:50%;background:var(--tile);display:grid;place-items:center}
+.ib:hover{background:var(--line)}.ib:disabled{opacity:.35;cursor:default}
+
+.box{background:#fff;border-radius:28px;padding:28px;max-width:640px;display:grid;gap:18px}
+.fl{display:block;font-weight:600}.fl>span{display:block;margin-bottom:6px}.fl small{display:block;margin-top:6px;color:var(--soft);font-weight:500;font-size:15px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.err{color:var(--red);font-weight:600;min-height:24px}
+
+dialog{border:0;border-radius:28px;padding:0;width:min(820px,calc(100vw - 20px));max-width:none;max-height:calc(100dvh - 20px);background:var(--paper);color:var(--ink);overflow:auto}
+dialog::backdrop{background:#05070dcc}
+#ed form{display:grid;gap:18px;padding:28px}
+.shots{display:grid;grid-template-columns:1.5fr 1fr;gap:14px}
+.drop{background:#fff;border-radius:20px;padding:16px;display:grid;gap:12px;align-content:start}
+.drop .pv{height:190px;border-radius:12px;background:var(--tile) top center/contain no-repeat}
+.drop input{padding:8px;background:none;min-height:0}
+.end{position:sticky;bottom:0;background:var(--paper);display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 0 0}
+#toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,120px);visibility:hidden;background:var(--ink);color:#fff;border-radius:30px;padding:14px 24px;font-weight:600;transition:transform .35s cubic-bezier(.2,.8,.2,1),visibility .35s;z-index:9;max-width:calc(100vw - 32px)}
+#toast.on{transform:translate(-50%,0);visibility:visible}#toast.bad{background:var(--red)}
+
+.steps{padding-left:22px;display:grid;gap:12px}.steps li::marker{font-weight:800}
+pre{margin:0;background:var(--ink);color:#dbe6ff;border-radius:18px;padding:18px;max-height:230px;overflow:auto;font:14px/1.5 Consolas,Menlo,monospace}
+#login{min-height:100vh;display:grid;place-items:center;padding:20px}
+#login form{width:min(420px,100%)}
+#login .brand{color:var(--ink);padding:0}#login .brand svg{fill:var(--ink)}
+
+@media(max-width:900px){
+  #app{display:block}
+  .side{position:fixed;inset:auto 0 0;top:auto;height:auto;flex-direction:row;z-index:5;padding:8px 8px max(8px,env(safe-area-inset-bottom));gap:4px}
+  .side .brand,.side .foot{display:none}
+  .side button{flex:1;flex-direction:column;gap:2px;justify-content:center;padding:6px 2px;font-size:13px;min-height:56px;position:relative}
+  .side i{position:absolute;top:2px;right:calc(50% - 28px);padding:0 6px}
+  .main{padding:24px 16px 120px}
+  .sum{grid-template-columns:1fr 1fr 1fr}.sum div:first-child{grid-column:1/-1}.sum div{padding:18px}.sum div:nth-child(2){border-left:0}.sum b{font-size:34px}
+  .order{grid-template-columns:minmax(0,1fr);padding:20px}.act{flex-direction:row;flex-wrap:wrap}.act>*{flex:1}
+  .item{grid-template-columns:84px minmax(0,1fr);gap:14px}.thumb{height:64px}.tools{grid-column:1/-1;justify-content:space-between}
+  .two,.shots{grid-template-columns:minmax(0,1fr)}#ed form{padding:20px}
+  #toast{bottom:92px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<script src="config.js"></script>
+<script src="data.js"></script>
+</head>
+<body>
+
+<div id="login" hidden><form class="box" id="lform">
+  <div class="brand"><svg viewBox="0 0 320 236"><path d="M0 0h74l122 236h-73zM246 0h74l-77 148h-74z"/></svg>VÉRNIX админ</div>
+  <label class="fl"><span>Почта</span><input type="email" name="email" autocomplete="username" required></label>
+  <label class="fl"><span>Парол</span><input type="password" name="password" autocomplete="current-password" required></label>
+  <p class="err" id="lerr" role="alert"></p>
+  <button class="btn blue">Даромадан</button>
+</form></div>
+
+<div id="app" hidden>
+  <nav class="side" id="side" aria-label="Меню">
+    <a class="brand" href="index.html"><svg viewBox="0 0 320 236"><path d="M0 0h74l122 236h-73zM246 0h74l-77 148h-74z"/></svg>VÉRNIX</a>
+    <button type="button" data-v="orders"><svg viewBox="0 0 24 24"><path d="M4 13h4l2 3h4l2-3h4M4 13l3-8h10l3 8v6H4z"/></svg>Дархостҳо<i id="badge" hidden></i></button>
+    <button type="button" data-v="projects"><svg viewBox="0 0 24 24"><path d="M3 5h18v11H3zM8 20h8M12 16v4"/></svg>Лоиҳаҳо</button>
+    <button type="button" data-v="contact"><svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-3 2a12 12 0 0 0 5 5l2-3 5 2v4a1 1 0 0 1-1 1A16 16 0 0 1 4 5a1 1 0 0 1 1-1"/></svg>Тамосҳо</button>
+    <button type="button" data-v="setup"><svg viewBox="0 0 24 24"><path d="M9 12h6M10 7H8a5 5 0 0 0 0 10h2M14 7h2a5 5 0 0 1 0 10h-2"/></svg>База</button>
+    <div class="foot"><a class="out" href="index.html" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M7 17L17 7M8 7h9v9"/></svg>Дидани сайт</a><button type="button" id="logout" hidden><svg viewBox="0 0 24 24"><path d="M10 4H5v16h5M14 8l4 4-4 4M18 12H9"/></svg>Баромадан</button></div>
+  </nav>
+  <main class="main" id="main"></main>
+</div>
+
+<dialog id="ed" aria-labelledby="ed-h"></dialog>
+<div id="toast" role="status"></div>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const DB=window.VERNIX_DB?.url&&window.VERNIX_DB.key?window.VERNIX_DB:null;
+const local={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){localStorage.setItem(k,JSON.stringify(v))},del(k){localStorage.removeItem(k)}};
+const STATUS={new:'Нав',work:'Дар кор',done:'Тайёр',no:'Рад шуд'};
+const TYPE={shop:'Мағозаи онлайн',landing:'Лендинг',company:'Сайти ширкат',app:'Барнома'};
+let site=null,orders=[],view='orders',filter='all',tt=0,ready=false;
+const toast=(m,bad)=>{const e=$('toast');e.textContent=m;e.className='on'+(bad?' bad':'');clearTimeout(tt);tt=setTimeout(()=>e.className='',bad?6000:2600)};
+
+/* ---------- База (Supabase). Бе config.js ҳама чиз танҳо дар ҳамин браузер мемонад ---------- */
+let auth=local.get('vernix-auth');
+const token=async(kind,body)=>{
+  const r=await fetch(`${DB.url}/auth/v1/token?grant_type=${kind}`,{method:'POST',headers:{apikey:DB.key,'Content-Type':'application/json'},body:JSON.stringify(body)});
+  if(!r.ok)throw Error(r.status===400?'Почта ё парол нодуруст аст':'База ҷавоб надод ('+r.status+')');
+  const j=await r.json();auth={a:j.access_token,r:j.refresh_token,till:Date.now()+(j.expires_in-60)*1000};local.set('vernix-auth',auth);
+};
+const leave=()=>{auth=null;local.del('vernix-auth');boot()};
+const api=async(path,o={})=>{
+  if(Date.now()>auth.till)try{await token('refresh_token',{refresh_token:auth.r})}catch(e){if(e instanceof TypeError)throw Error('Интернет нест');leave();throw Error('Аз нав дароед')}
+  let r;try{r=await fetch(DB.url+path,{...o,headers:{apikey:DB.key,Authorization:'Bearer '+auth.a,...(typeof o.body==='string'?{'Content-Type':'application/json'}:{}),...o.headers}})}catch{throw Error('Интернет нест ё база дастнорас аст')}
+  if(!r.ok)throw Error('База хато дод: '+((await r.json().catch(()=>({}))).message||r.status));
+  const s=await r.text();return s?JSON.parse(s):null;
+};
+const base=()=>({contact:{...window.VERNIX?.contact},projects:structuredClone(window.VERNIX?.projects||[])});
+const io={
+  async load(){
+    if(!DB){site=local.get('vernix-site')||base();orders=local.get('vernix-orders')||[];return}
+    const [s,o]=await Promise.all([api('/rest/v1/site?id=eq.1&select=data'),api('/rest/v1/orders?select=*&order=created_at.desc&limit=1000')]);
+    site=s[0]?.data?.projects?s[0].data:base();orders=o;
+  },
+  async saveSite(next){
+    if(!DB){try{local.set('vernix-site',next)}catch{throw Error('Дар ин браузер ҷой намонд. Сурати хурдтар гиред ё базаро пайваст кунед')}}
+    else{const r=await api('/rest/v1/site?on_conflict=id',{method:'POST',headers:{Prefer:'resolution=merge-duplicates,return=representation'},body:JSON.stringify({id:1,data:next})});if(!r?.length)throw Error('Нигоҳ дошта нашуд')}
+    site=next;
+  },
+  async mark(id,status){if(DB)await api('/rest/v1/orders?id=eq.'+encodeURIComponent(id),{method:'PATCH',body:JSON.stringify({status})});orders.find(o=>o.id===id).status=status;if(!DB)local.set('vernix-orders',orders)},
+  async drop(id){if(DB)await api('/rest/v1/orders?id=eq.'+encodeURIComponent(id),{method:'DELETE'});orders=orders.filter(o=>o.id!==id);if(!DB)local.set('vernix-orders',orders)},
+  async picture(blob){
+    if(!DB)return new Promise(r=>{const f=new FileReader;f.onload=()=>r(f.result);f.readAsDataURL(blob)});
+    const n=`${Date.now()}-${Math.random().toString(36).slice(2,8)}.${blob.type.split('/')[1]}`;
+    await api('/storage/v1/object/pics/'+n,{method:'POST',headers:{'Content-Type':blob.type,'cache-control':'31536000'},body:blob});
+    return `${DB.url}/storage/v1/object/public/pics/${n}`;
+  }
+};
+/* Нусхаро иваз мекунад ва танҳо баъди нигоҳ доштан нишон медиҳад */
+const change=async(fn,ok='Нигоҳ дошта шуд')=>{const n=structuredClone(site);fn(n);try{await io.saveSite(n);toast(ok);return true}catch(e){toast(e.message,1);return false}};
+
+/* ---------- Дархостҳо ---------- */
+const reach=o=>{ /* линк барои ҷавоб додан ба мизоҷ */
+  const c=String(o.contact||'').trim(),d=c.replace(/\D/g,''),n=c.replace(/^.*(t\.me|instagram\.com)\//i,'').replace(/^@/,'').replace(/[/?].*$/,''),name=/^[\w.]{2,40}$/.test(n)?n:'';
+  const phone=d.length===9?'992'+d:d;
+  if(o.way==='Telegram')return name&&!/^\d+$/.test(name)?'https://t.me/'+name:phone.length>8?'https://t.me/+'+phone:'';
+  if(o.way==='WhatsApp')return phone.length>8?'https://wa.me/'+phone:'';
+  if(o.way==='Instagram')return name?'https://www.instagram.com/'+name:'';
+  if(o.way==='Почта')return /^[^\s@?&]+@[^\s@?&]+$/.test(c)?'mailto:'+c:'';
+  return phone.length>8?'tel:+'+phone:'';
+};
+const when=s=>{const d=new Date(s),p=x=>String(x).padStart(2,'0');return isNaN(d)?'':`${p(d.getDate())}.${p(d.getMonth()+1)}.${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}`};
+const count=k=>orders.filter(o=>o.status===k).length;
+const badge=()=>{const n=count('new');$('badge').hidden=!n;$('badge').textContent=n;document.title=(n?`(${n}) `:'')+'VÉRNIX — админ'};
+const V={
+  orders(){
+    const now=new Date,month=orders.filter(o=>{const d=new Date(o.created_at);return d.getMonth()===now.getMonth()&&d.getFullYear()===now.getFullYear()}).length;
+    const show=orders.filter(o=>filter==='all'||o.status===filter);
+    return `<div class="top"><h1>Дархостҳо</h1><button type="button" class="btn soft" data-do="reload">Навсозӣ</button></div>
+    <div class="sum"><div><b>${count('new')}</b><span>дархости нав</span></div><div><b>${orders.length}</b><span>ҳамагӣ</span></div><div><b>${month}</b><span>дар ин моҳ</span></div><div><b>${count('done')}</b><span>тайёр шуд</span></div></div>
+    <div class="chips">${[['all','Ҳама'],...Object.entries(STATUS)].map(([k,n])=>`<button type="button" data-f="${k}" aria-pressed="${filter===k}">${n}</button>`).join('')}</div>
+    ${show.length?`<div class="orders">${show.map(o=>{const l=reach(o);return `<article class="order ${o.status==='new'?'new':''}"><div><h3>${esc(o.name||'Бе ном')}</h3><time>${when(o.created_at)}</time><p>${esc(o.way)}: <b>${esc(o.contact)}</b></p></div>
+      <dl><dt>Лозим</dt><dd>${esc(o.kind)}</dd><dt>Буҷет</dt><dd>${esc(o.budget)}</dd><dt>Муҳим</dt><dd>${esc(o.care)}</dd>${o.note?`<dt>Лоиҳа</dt><dd>${esc(o.note)}</dd>`:''}</dl>
+      <div class="act">${l?`<a class="btn blue" href="${esc(l)}" target="_blank" rel="noopener">Ҷавоб додан</a>`:''}<select data-id="${esc(o.id)}" aria-label="Ҳолат">${Object.entries(STATUS).map(([k,n])=>`<option value="${k}"${o.status===k?' selected':''}>${n}</option>`).join('')}</select><button type="button" class="btn red" data-do="drop" data-id="${esc(o.id)}">Нест кардан</button></div></article>`}).join('')}</div>`
+    :`<div class="none"><h2>${orders.length?'Дар ин рӯйхат дархост нест':'Ҳанӯз дархост нест'}</h2><p>${orders.length?'Рӯйхати дигарро интихоб кунед.':'Вақте ки мизоҷ дар сайт «Сайт фармоиш додан»-ро пур мекунад, дархосташ дар ин ҷо пайдо мешавад.'}</p></div>`}`;
+  },
+  projects(){
+    const P=site.projects;
+    return `<div class="top"><h1>Лоиҳаҳо</h1><button type="button" class="btn blue" data-do="add">Лоиҳа илова кардан</button></div>
+    <div class="list">${P.map((p,i)=>`<div class="item ${p.hidden?'off':''}"><div class="thumb" style="--c:${/^#[0-9a-f]{6}$/i.test(p.field)?p.field:'#8fb0ff'}" data-pic="${esc(p.wide||p.phone)}"></div><div><h3>${esc(p.name?.[0])}</h3><p>${p.hidden?'Пинҳон аст. ':''}${esc(p.about?.[0])}</p></div>
+      <div class="tools"><button type="button" class="ib" data-do="up" data-i="${i}" aria-label="Боло"${i?'':' disabled'}><svg viewBox="0 0 24 24"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button><button type="button" class="ib" data-do="down" data-i="${i}" aria-label="Поён"${i<P.length-1?'':' disabled'}><svg viewBox="0 0 24 24"><path d="M12 5v14M6 13l6 6 6-6"/></svg></button><button type="button" class="ib" data-do="hide" data-i="${i}" aria-label="${p.hidden?'Нишон додан':'Пинҳон кардан'}" title="${p.hidden?'Нишон додан':'Пинҳон кардан'}"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12"/><circle cx="12" cy="12" r="3"/>${p.hidden?'<path d="M4 4l16 16"/>':''}</svg></button><button type="button" class="btn" data-do="edit" data-i="${i}">Иваз кардан</button></div></div>`).join('')}</div>`;
+  },
+  contact(){
+    const c=site.contact;
+    return `<div class="top"><h1>Тамосҳо</h1></div><form class="box" id="cform">
+    <label class="fl"><span>WhatsApp</span><input name="whatsapp" inputmode="tel" value="${esc(c.whatsapp?'+'+c.whatsapp:'')}" required><small>Бо коди кишвар, масалан +992 98 750 1411</small></label>
+    <label class="fl"><span>Telegram</span><input name="telegram" value="${esc(c.telegram)}" required><small>Номи корбарӣ, бе @</small></label>
+    <label class="fl"><span>Instagram</span><input name="instagram" value="${esc(c.instagram)}" required><small>Номи саҳифа, бе @</small></label>
+    <p class="err" role="alert"></p><button class="btn blue">Нигоҳ доштан</button></form>`;
+  },
+  setup(){
+    return `<div class="top"><h1>База</h1></div>${DB?`<div class="box"><h2>База пайваст аст</h2><p>Дархостҳои мизоҷон ба ин ҷо меоянд, ва тағйироти шуморо ҳама мебинанд.</p><p>${esc(DB.url)}</p></div>`:
+    `<div class="box" style="max-width:820px"><h2>Базаро як бор пайваст кунед</h2><p>Баъди ин дархостҳои мизоҷон аз ҳама телефонҳо ба ин ҷо меоянд, ва тағйироти шуморо ҳама мебинанд. Supabase нақшаи ройгон дорад.</p>
+    <ol class="steps"><li>Дар <a href="https://supabase.com" target="_blank" rel="noopener">supabase.com</a> аккаунт ва лоиҳаи нав (New project) кушоед.</li>
+    <li>Дар <b>Authentication → Users → Add user</b> почта ва пароли худро ворид кунед. Бо ҳамин ба админ медароед.</li>
+    <li><b>SQL Editor</b>-ро кушоед, матни зеринро гузоред ва <b>Run</b>-ро пахш кунед.</li>
+    <li>Аз <b>Project Settings → API Keys</b> калиди <b>Publishable</b> (ё <b>anon</b>) ва аз <b>Data API</b> суроғаи лоиҳаро (Project URL) гиред ва дар поён гузоред. Калиди <b>secret</b> ё <b>service_role</b>-ро ҳеҷ гоҳ нагузоред.</li>
+    <li>Файли тайёри <b>config.js</b>-ро ба ҷойи файли кӯҳна, дар паҳлуи index.html, монед.</li></ol>
+    <pre id="sql" tabindex="0">${esc(SQL)}</pre><button type="button" class="btn soft" data-do="sql">Матни SQL-ро нусха гирифтан</button>
+    <form id="sform" style="display:grid;gap:16px"><label class="fl"><span>Project URL</span><input name="url" placeholder="https://abcd.supabase.co" required></label><label class="fl"><span>Калиди Publishable ё anon</span><input name="key" autocomplete="off" required></label><p class="err" role="alert"></p><button class="btn blue">Санҷидан ва config.js гирифтан</button></form></div>`}`;
+  }
+};
+const SQL=`-- VÉRNIX: як бор иҷро кунед (аввал дар Authentication корбари худро созед)
+create table if not exists public.admins (user_id uuid primary key references auth.users(id) on delete cascade);
+alter table public.admins enable row level security;
+do $$ begin
+  if not exists (select 1 from auth.users) then raise exception 'Аввал дар Authentication корбари худро созед'; end if;
+  if not exists (select 1 from public.admins) then
+    insert into public.admins select id from auth.users order by created_at limit 1; end if;
+end $$;
+create or replace function public.is_admin() returns boolean language sql stable security definer set search_path = '' as
+$$ select exists (select 1 from public.admins where user_id = (select auth.uid())) $$;
+
+create table if not exists public.site (id int primary key default 1 check (id = 1), data jsonb not null);
+create table if not exists public.orders (
+  id uuid primary key default gen_random_uuid(),
+  created_at timestamptz not null default now(),
+  status text not null default 'new' check (status in ('new','work','done','no')),
+  name text check (length(name) <= 60), kind text check (length(kind) <= 60), budget text check (length(budget) <= 60),
+  care text check (length(care) <= 60), way text check (length(way) <= 30), contact text not null check (length(contact) between 2 and 80),
+  note text check (length(note) <= 600), lang text check (length(lang) <= 5));
+alter table public.site enable row level security;
+alter table public.orders enable row level security;
+
+-- Ҳама сайтро мебинанд ва дархост мефиристанд; боқимонда танҳо барои админ
+revoke all on public.site, public.orders, public.admins from anon, authenticated;
+grant select on public.site to anon, authenticated;
+grant insert, update on public.site to authenticated;
+grant insert (name, kind, budget, care, way, contact, note, lang) on public.orders to anon, authenticated;
+grant select, delete, update (status) on public.orders to authenticated;
+drop policy if exists site_read on public.site;    create policy site_read on public.site for select using (true);
+drop policy if exists site_add on public.site;     create policy site_add on public.site for insert to authenticated with check (public.is_admin());
+drop policy if exists site_edit on public.site;    create policy site_edit on public.site for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists order_send on public.orders; create policy order_send on public.orders for insert to anon, authenticated with check (true);
+drop policy if exists order_read on public.orders; create policy order_read on public.orders for select to authenticated using (public.is_admin());
+drop policy if exists order_edit on public.orders; create policy order_edit on public.orders for update to authenticated using (public.is_admin()) with check (public.is_admin());
+drop policy if exists order_drop on public.orders; create policy order_drop on public.orders for delete to authenticated using (public.is_admin());
+
+-- Муҳофизат аз спам: на бештар аз 30 дархост дар 10 дақиқа
+create or replace function public.order_limit() returns trigger language plpgsql security definer set search_path = '' as $$
+begin
+  if (select count(*) from public.orders where created_at > now() - interval '10 minutes') >= 30 then raise exception 'Дархост аз ҳад зиёд аст'; end if;
+  return new;
+end $$;
+drop trigger if exists order_limit on public.orders;
+create trigger order_limit before insert on public.orders for each row execute function public.order_limit();
+
+-- Суратҳо
+insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
+values ('pics', 'pics', true, 3145728, array['image/webp','image/jpeg','image/png']) on conflict (id) do nothing;
+drop policy if exists pics_add on storage.objects;
+create policy pics_add on storage.objects for insert to authenticated with check (bucket_id = 'pics' and public.is_admin());
+`;
+
+const draw=()=>{
+  document.querySelectorAll('#side [data-v]').forEach(b=>b.dataset.v===view?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));
+  $('main').innerHTML=(DB||view==='setup'?'':`<div class="note"><p><b>Режими санҷишӣ.</b> База ҳанӯз пайваст нест: тағйирот танҳо дар ҳамин браузер мемонанд, ва дархостҳои мизоҷон ба ин ҷо намеоянд, танҳо ба WhatsApp ва Telegram.</p><button type="button" class="btn" data-v="setup">Пайваст кардан</button></div>`)+V[view]();
+  document.querySelectorAll('#main [data-pic]').forEach(e=>e.style.backgroundImage=`url(${JSON.stringify(e.dataset.pic)})`);
+  badge();
+};
+const go=v=>{view=v;draw();scrollTo(0,0)};
+$('side').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go(b.dataset.v)});
+const reload=async quiet=>{try{const had=count('new');await io.load();if(quiet&&count('new')>had)toast('Дархости нав омад');if(!quiet||view==='orders')draw();else badge()}catch(e){if(!quiet)toast(e.message,1)}};
+
+$('main').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v)return go(b.dataset.v);
+  if(b.dataset.f){filter=b.dataset.f;return draw()}
+  const i=+b.dataset.i,d=b.dataset.do;
+  if(d==='reload'){await reload();toast('Рӯйхат нав шуд')}
+  if(d==='drop'&&confirm('Ин дархостро тамоман нест кунем? Баргардонда намешавад.'))try{await io.drop(b.dataset.id);draw();toast('Нест шуд')}catch(x){toast(x.message,1)}
+  if(d==='up'||d==='down'){const j=i+(d==='up'?-1:1);if(await change(n=>{[n.projects[i],n.projects[j]]=[n.projects[j],n.projects[i]]},'Ҷояш иваз шуд'))draw()}
+  if(d==='hide'){
+    if(!site.projects[i].hidden&&site.projects.filter(p=>!p.hidden).length<2)return toast('Дар сайт ҳадди ақал як лоиҳа бояд монад',1);
+    if(await change(n=>{n.projects[i].hidden=!n.projects[i].hidden}))draw()}
+  if(d==='edit')edit(i);if(d==='add')edit(-1);
+  if(d==='sql')try{await navigator.clipboard.writeText(SQL);toast('Нусха гирифта шуд')}catch{getSelection().selectAllChildren($('sql'));toast('Матн интихоб шуд, Ctrl + C-ро пахш кунед')}
+});
+$('main').addEventListener('change',async e=>{const s=e.target.closest('select[data-id]');if(s){try{await io.mark(s.dataset.id,s.value);toast('Ҳолат иваз шуд')}catch(x){toast(x.message,1)}draw()}});
+$('main').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,v=n=>f.elements[n].value.trim(),bad=m=>{f.querySelector('.err').textContent=m};bad('');
+  if(f.id==='cform'){
+    const user=x=>x.replace(/^.*(t\.me|instagram\.com)\//i,'').replace(/^@/,'').replace(/[/?].*$/,'');
+    let w=v('whatsapp').replace(/\D/g,'');if(w.length===9)w='992'+w;
+    const c={whatsapp:w,telegram:user(v('telegram')),instagram:user(v('instagram'))};
+    if(w.length<10||w.length>15)return bad('Рақами WhatsApp-ро бо коди кишвар нависед');
+    if(!/^\w{4,32}$/.test(c.telegram))return bad('Номи Telegram танҳо ҳарфҳои лотинӣ, рақам ва _ дорад');
+    if(!/^[\w.]{1,30}$/.test(c.instagram))return bad('Номи Instagram танҳо ҳарфҳои лотинӣ, рақам, нуқта ва _ дорад');
+    if(await change(n=>{n.contact=c},'Тамосҳо иваз шуданд'))draw();
+  }
+  if(f.id==='sform'){
+    const url=v('url').replace(/\/+(rest\/v1\/?)?$/,''),key=v('key');
+    if(!/^https:\/\/[\w.-]+$/.test(url))return bad('Суроға бояд мисли https://abcd.supabase.co бошад');
+    let role='';try{role=JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role}catch{}
+    if(/^sb_secret_/.test(key)||role==='service_role')return bad('Ин калиди махфӣ аст ва дар сайт намоён мешавад. Калиди Publishable ё anon-ро гузоред');
+    if(!/^[\w.-]{20,}$/.test(key))return bad('Калид пурра нест');
+    try{const r=await fetch(url+'/rest/v1/site?select=id',{headers:{apikey:key}});if(r.status===404)return bad('База ёфт шуд, вале ҷадвалҳо нестанд. Қадами 3-ро иҷро кунед');if(!r.ok)return bad('База калидро қабул накард ('+r.status+')')}catch{return bad('Бо ин суроға база ҷавоб надод')}
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([`window.VERNIX_DB=${JSON.stringify({url,key})};\n`],{type:'text/javascript'}));a.download='config.js';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+    toast('База кор мекунад. config.js-ро дар паҳлуи index.html монед');
+  }
+});
+
+/* ---------- Суратҳо: ба андозаи лозимӣ оварда мешаванд ---------- */
+const SIZE={wide:[930,574],phone:[488,879]};
+const shrink=async(files,kind)=>{
+  const [w,h]=SIZE[kind],im=[];
+  for(const f of [...files].slice(0,3))try{im.push(await createImageBitmap(f))}catch{throw Error('Ин файл сурат нест: '+f.name)}
+  const c=document.createElement('canvas'),x=c.getContext('2d'),tall=im[0].height*w/im[0].width,n=im.length>1||tall>=h*2.2?3:1;
+  c.width=w;c.height=h*n;x.fillStyle='#fff';x.fillRect(0,0,w,h*n);x.imageSmoothingQuality='high';
+  const put=(g,y)=>{const k=Math.max(w/g.width,h/g.height),sw=w/k,sh=h/k;x.drawImage(g,(g.width-sw)/2,0,sw,sh,0,y,w,h)};
+  if(im.length>1)[im[0],im[1],im[2]||im[0]].forEach((g,i)=>put(g,i*h));
+  else if(n===3)for(let i=0;i<3;i++){const k=im[0].width/w,y=Math.min(i*h,tall-h);x.drawImage(im[0],0,y*k,im[0].width,h*k,0,i*h,w,h)} /* скриншоти дароз: се экран */
+  else put(im[0],0);
+  const make=t=>new Promise(r=>c.toBlob(r,t,.84));let b=await make('image/webp');if(b?.type!=='image/webp')b=await make('image/jpeg');
+  return {blob:b,n};
+};
+
+/* ---------- Лоиҳа: илова ва иваз ---------- */
+const edit=i=>{
+  const p=i<0?{name:['',''],about:['',''],list:[[],[]],type:'landing',field:'#8fb0ff',url:''}:structuredClone(site.projects[i]),fresh={};
+  const pair=(k,title,area)=>`<div class="two">${['тоҷикӣ','русӣ'].map((l,n)=>{const val=k==='list'?(p.list?.[n]||[]).join('\n'):p[k]?.[n]||'';return `<label class="fl"><span>${title}, ${l}</span>${area?`<textarea name="${k}${n}" rows="${area}" maxlength="400"${n?'':' required'}>${esc(val)}</textarea>`:`<input name="${k}${n}" maxlength="60" value="${esc(val)}"${n?'':' required'}>`}</label>`}).join('')}</div>`;
+  $('ed').innerHTML=`<form novalidate><h2 id="ed-h">${i<0?'Лоиҳаи нав':'Иваз кардани лоиҳа'}</h2>
+    ${pair('name','Ном')}${pair('about','Тавсиф',2)}${pair('list','Се имконият, ҳар кадом дар сатри нав',3)}
+    <div class="two"><label class="fl"><span>Линки сайт</span><input name="url" type="url" placeholder="https://" value="${esc(p.url)}"><small>Агар сайт набошад, холӣ монед</small></label>
+    <div class="two"><label class="fl"><span>Навъ</span><select name="type">${Object.entries(TYPE).map(([k,n])=>`<option value="${k}"${p.type===k?' selected':''}>${n}</option>`).join('')}</select></label><label class="fl"><span>Ранг</span><input name="field" type="color" value="${esc(p.field)}" style="padding:4px"></label></div></div>
+    <div class="shots">${[['wide','Сурати компютер'],['phone','Сурати телефон']].map(([k,n])=>`<label class="drop fl"><span>${n}</span><div class="pv" data-k="${k}"></div><input type="file" name="${k}" accept="image/*" multiple></label>`).join('')}</div>
+    <p style="color:var(--soft)">Як скриншот ё се экрани сайтро якбора интихоб кунед. Се экран дар сайт худаш иваз мешавад.</p>
+    <p class="err" role="alert"></p>
+    <div class="end"><button class="btn blue">Нигоҳ доштан</button><button type="button" class="btn soft" data-x="close">Бекор кардан</button>${i<0?'':'<button type="button" class="btn red" data-x="del" style="margin-left:auto">Лоиҳаро нест кардан</button>'}</div></form>`;
+  const ed=$('ed'),f=ed.querySelector('form'),err=m=>{f.querySelector('.err').textContent=m},pic=(k,u)=>{f.querySelector(`[data-k=${k}]`).style.backgroundImage=u?`url(${JSON.stringify(u)})`:''};
+  pic('wide',p.wide);pic('phone',p.phone);
+  f.onchange=async e=>{const k=e.target.name;if(e.target.type!=='file'||!e.target.files.length)return;err('');
+    try{const s=await shrink(e.target.files,k);if(s.blob.size>3e6)throw Error('Сурат хеле калон аст');fresh[k]=s;pic(k,URL.createObjectURL(s.blob))}catch(x){err(x.message)}};
+  f.onclick=async e=>{const x=e.target.closest('[data-x]')?.dataset.x;if(x==='close')ed.close();
+    if(x==='del'){if(!p.hidden&&site.projects.filter(q=>!q.hidden).length<2)return err('Дар сайт ҳадди ақал як лоиҳа бояд монад');
+      if(confirm(`«${p.name[0]}»-ро аз сайт тамоман нест кунем? Баргардонда намешавад. Барои муваққатан гирифтан тугмаи чашм ҳаст.`)&&await change(n=>{n.projects.splice(i,1)},'Лоиҳа нест шуд')){ed.close();draw()}}};
+  f.onsubmit=async e=>{e.preventDefault();err('');
+    const v=n=>f.elements[n].value.trim(),two=k=>[v(k+0),v(k+1)||v(k+0)],lines=s=>s.split('\n').map(x=>x.trim()).filter(Boolean).slice(0,4);
+    if(!v('name0'))return err('Номи лоиҳаро нависед');if(!v('about0'))return err('Тавсифи кӯтоҳ нависед');
+    if(v('url')&&!/^https?:\/\/[^\s"<>]+$/.test(v('url')))return err('Линк бояд бо https:// сар шавад');
+    if(!p.wide&&!p.phone&&!fresh.wide&&!fresh.phone)return err('Ҳадди ақал як сурат интихоб кунед');
+    const b=f.querySelector('.end .blue');b.disabled=true;b.textContent='Нигоҳ дошта мешавад…';
+    try{
+      Object.assign(p,{id:p.id||'p'+Date.now(),name:two('name'),about:two('about'),list:[lines(v('list0')),lines(v('list1')||v('list0'))],url:v('url'),type:v('type'),field:v('field')});
+      for(const k of ['wide','phone'])if(fresh[k]){p[k]=await io.picture(fresh[k].blob);p[k==='wide'?'wn':'pn']=fresh[k].n;delete p.flow}
+      if(await change(n=>{i<0?n.projects.unshift(p):n.projects[i]=p},i<0?'Лоиҳа ба сайт илова шуд':'Нигоҳ дошта шуд')){ed.close();draw()}
+    }catch(x){err(x.message)}
+    b.disabled=false;b.textContent='Нигоҳ доштан'};
+  ed.showModal();ed.scrollTop=0;
+};
+
+/* ---------- Даромадан ---------- */
+$('lform').addEventListener('submit',async e=>{
+  e.preventDefault();const f=e.target,b=f.querySelector('button');$('lerr').textContent='';b.disabled=true;
+  try{await token('password',{email:f.elements.email.value.trim(),password:f.elements.password.value});f.elements.password.value='';
+    if(await api('/rest/v1/rpc/is_admin',{method:'POST',body:'{}'})!==true){leave();throw Error('Ин корбар админ нест')}
+    await boot()}catch(x){$('lerr').textContent=x instanceof TypeError?'Интернет нест ё база дастнорас аст':x.message}
+  b.disabled=false;
+});
+$('logout').addEventListener('click',leave);
+const boot=async()=>{
+  const inside=!DB||auth;$('login').hidden=!!inside;$('app').hidden=!inside;$('logout').hidden=!DB;ready=false;if(!inside)return;
+  $('main').innerHTML='<p>Бор мешавад…</p>';
+  try{await io.load();ready=true;draw()}catch(e){if(!auth&&DB)return;$('main').innerHTML=`<div class="none"><h2>Маълумот бор нашуд</h2><p>${esc(e.message)}</p><p><button type="button" class="btn" id="again">Боз кӯшиш кардан</button></p></div>`;$('again').onclick=boot}
+};
+/* Дархостҳои нав ҳар дақиқа санҷида мешаванд */
+setInterval(()=>{if(ready&&!document.hidden&&!$('ed').open&&document.activeElement?.tagName!=='SELECT'&&view!=='contact')reload(true)},60000);
+boot();
+}
+</script>
+</body>
+</html>
