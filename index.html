@@ -69,7 +69,6 @@ button{cursor:pointer}
 .sub{position:absolute;bottom:44px;left:max(20px,5vw);max-width:min(620px,56vw);font-size:20px;font-weight:600;line-height:1.35}
 .sun{position:absolute;left:0;top:0;border-radius:50%;overflow:hidden;color:#fff;background:radial-gradient(circle at 30% 23%,#5b83ff,#1c3ff0 34%,#0a1c9c 71%);visibility:hidden;will-change:transform;user-select:none;-webkit-user-select:none}
 .sun{box-shadow:0 50px 80px -36px #1c3ff08c}
-#silk{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .6s}#silk.on{opacity:1}
 .lens{position:absolute;left:0;top:0;transform-origin:0 0;will-change:transform}
 .hero .go{position:absolute;right:max(20px,5vw);bottom:32px;z-index:2}
 .face .wrap{padding-bottom:9vh}
@@ -437,6 +436,14 @@ details p{color:var(--soft);padding-bottom:24px;max-width:62ch}
   .rhead{margin-bottom:30px}.rev{min-height:360px;padding:26px}.first p{font-size:25px}.finale{padding-top:80px}.end{margin-top:60px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before{transition:none!important;animation:none!important}}
+/* Кураи сайёр: як шакли 3D, ки бо скролл ба поён меравад. Дар байни замина ва матн меистад */
+#trav{position:fixed;left:0;top:0;z-index:1;pointer-events:none;transform-origin:50% 50%;will-change:transform;visibility:hidden}
+#trav::before{content:"";position:absolute;inset:16% 10% -4%;background:radial-gradient(closest-side,#1c3ff04d,#1c3ff000)}
+#trav canvas{position:absolute;inset:0;width:100%;height:100%}
+main .wrap,.facts,.grid,.ask .wrap{position:relative;z-index:2}
+.gl .sun{background:none;box-shadow:none;z-index:2}.gl .hero .go{z-index:3}
+.gl .ball{visibility:hidden}.gl .code::before{display:none}
+@media print{#trav{display:none}}
 </style>
 <style id="pics"></style>
 <script src="config.js"></script>
@@ -461,7 +468,7 @@ details p{color:var(--soft);padding-bottom:24px;max-width:62ch}
 
 <section class="hero" id="top">
   <div class="face"><div class="wrap"><h1><span data-t="h1a">аз фикр</span><span data-t="h1b">то сайт.</span></h1><div class="sub"><b data-t="deal">Намунаи аввал дар 2 рӯз. Пардохт, агар маъқул шавад.</b><span data-t="sub">Лендинг, мағозаи онлайн ва сайти ширкат</span></div></div></div>
-  <div class="sun" id="sun" aria-hidden="true"><canvas id="silk" width="400" height="400"></canvas><div class="lens" id="lens"><div class="face"><div class="wrap"><div class="big"><span data-t="h1a">аз фикр</span><span data-t="h1b">то сайт.</span></div><div class="sub"><b data-t="deal">Намунаи аввал дар 2 рӯз. Пардохт, агар маъқул шавад.</b><span data-t="sub">Лендинг, мағозаи онлайн ва сайти ширкат</span></div></div></div></div>
+  <div class="sun" id="sun" aria-hidden="true"><div class="lens" id="lens"><div class="face"><div class="wrap"><div class="big"><span data-t="h1a">аз фикр</span><span data-t="h1b">то сайт.</span></div><div class="sub"><b data-t="deal">Намунаи аввал дар 2 рӯз. Пардохт, агар маъқул шавад.</b><span data-t="sub">Лендинг, мағозаи онлайн ва сайти ширкат</span></div></div></div></div>
     <div class="orb" id="orb"><div class="tilt" id="tilt"><div class="deep"></div></div><p data-t="drag">Доираро кашед</p></div>
   </div>
   <a class="btn go" href="#contact" data-quiz data-t="cta">Сайт фармоиш додан</a>
@@ -472,6 +479,7 @@ details p{color:var(--soft);padding-bottom:24px;max-width:62ch}
   <div><span data-t="k3p">Ҳар сайт дар телефон ва компютер санҷида мешавад</span></div>
 </div></div>
 
+<div id="trav" aria-hidden="true"><canvas id="silk"></canvas></div>
 <main>
 <section class="show band" id="show">
   <div class="wrap">
@@ -932,88 +940,177 @@ const menu=open=>{$('bar').style.background=open?'var(--paper)':'';$('menu').cla
 $('burger').addEventListener('click',()=>menu(!$('menu').classList.contains('open')));
 $('menu').addEventListener('click',()=>menu(false));
 
-/* ---------- Экрани аввал: доираро кашидан мумкин, ҳарфҳо дар дохилаш сафед мешаванд ---------- */
+/* ---------- Кураи зинда: дар экрани аввал кашидан мумкин, баъд бо скролл ба поён меравад ва шакл иваз мекунад ---------- */
+const FORM={ball:0,ring:1,cube:2,blob:3,gem:4,star:5,mark:6,drops:7},REACH=1.36;
+const SOLID=[
+  'return length(q)-1.;',
+  'return length(vec2(length(q.xy)-.72,q.z))-.27;',
+  'return bx(q,.5,.17);',
+  'return (length(q*vec3(.9,1.08,1.))-.92-.09*sin(q.x*2.6+t*.8)*sin(q.y*3.1+t*.6)-.06*sin(q.x*2.+q.z*2.2-t*.7))*.8;',
+  'q=abs(q);return (q.x+q.y+q.z-1.02)*.577-.08;',
+  'return ex(st(q.xy),q.z,.13,.11);',
+  'q*=1.22;return ex(min(pa(q.xy-vec2(-.41,0.),.21,.75,-.39),pa(q.xy-vec2(.563,.293),.21,.455,.237)),q.z,.17,.036)/1.22;',
+  'float a=t*.7;return sm(sm(length(q-vec3(cos(a),sin(a),0.)*.4)-.46,length(q-vec3(cos(a+2.1),sin(a*1.1+2.1),.3)*.48)-.36,.4),length(q-vec3(cos(a+4.2),sin(a*.9+4.2),-.3)*.52)-.3,.4);'];
+/* Ҳар шакл як функсия. Барои ҳар гузариш барномаи хурди алоҳида сохта мешавад, то видеокорт танҳо ду шаклро ҳисоб кунад */
+const FRAG=(A,B)=>`precision highp float;varying vec2 p;uniform float t,k,px,dr;uniform vec3 h;uniform mat3 M;
+float bx(vec3 q,float b,float r){q=abs(q)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+float ex(float d,float z,float b,float r){vec2 w=vec2(d,abs(z)-b);return min(max(w.x,w.y),0.)+length(max(w,0.))-r;}
+float sm(float a,float b,float s){float g=max(s-abs(a-b),0.)/s;return min(a,b)-g*g*s*.25;}
+float pa(vec2 q,float wi,float he,float sk){vec2 e=vec2(sk,he);q=q.y<0.?-q:q;vec2 w=q-e;w.x-=clamp(w.x,-wi,wi);
+  vec2 d=vec2(dot(w,w),-w.y);float s=q.x*e.y-q.y*e.x;q=s<0.?-q:q;vec2 v=q-vec2(wi,0.);v-=e*clamp(dot(v,e)/dot(e,e),-1.,1.);
+  d=min(d,vec2(dot(v,v),wi*he-abs(s)));return sqrt(d.x)*sign(-d.y);}
+float st(vec2 q){vec2 a=vec2(.809017,-.587785),b=vec2(-a.x,a.y);q.x=abs(q.x);q-=2.*max(dot(a,q),0.)*a;q-=2.*max(dot(b,q),0.)*b;
+  q.x=abs(q.x);q.y-=.86;vec2 c=.5*vec2(-a.y,a.x)-vec2(0.,1.);float g=clamp(dot(q,c)/dot(c,c),0.,.86);return length(q-c*g)*sign(q.y*c.x-q.x*c.y);}
+float sa(vec3 q){${SOLID[A]}}
+float sb(vec3 q){${SOLID[B]}}
+float mp(vec3 q){vec3 o=M*q;float d=${A===B?'sa(o)':'mix(sa(o),sb(o),k)'};
+  ${A+B?'':`{float a=.95+sin(t*.23)*.35,b=-.5+sin(t*.19+2.)*.4;
+    d=sm(d,length(q-vec3(cos(a),sin(a),0.)*(.9+.3*sin(t*.41)))-.11*dr,.22*dr);
+    d=sm(d,length(q-vec3(cos(b),sin(b),0.)*(.9+.27*sin(t*.33+2.)))-.085*dr,.18*dr);}`}
+  return d;}
+void main(){
+  vec2 s=p*1.36;if(dot(s,s)>1.84){gl_FragColor=vec4(0.);return;}
+  vec3 q=vec3(s,1.35),c0=q;float mn=9.,d;
+  for(int i=0;i<34;i++){d=mp(q);if(d<mn){mn=d;c0=q;}if(d<.002||q.z<-1.35)break;q.z-=d*.92;}
+  float al=1.-smoothstep(0.,px,mn-.002);if(al<=0.){gl_FragColor=vec4(0.);return;}
+  q=c0;vec2 e=vec2(.004,-.004);
+  vec3 n=normalize(e.xyy*mp(q+e.xyy)+e.yyx*mp(q+e.yyx)+e.yxy*mp(q+e.yxy)+e.xxx*mp(q+e.xxx));n.z=max(n.z,0.);
+  vec2 g2=s-h.xy;float l=length(g2)+.001,w=sin(l*20.-h.z*11.)*exp(-l*1.3-h.z*1.7)*smoothstep(0.,.25,h.z*1.5+.1-l);
+  n=normalize(n+vec3(g2/l*w*.55,0.));
+  float a=t*.16;vec3 r=M*q;r.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*r.xz;r*=1.3;
+  for(int i=1;i<5;i++){float j=float(i);r+=.62/j*sin(j*1.55*r.yzx+t*.32+j*1.7);}
+  float f=.5+.5*sin(r.x*1.7+r.y*2.1),g=.5+.5*sin(r.y*2.6+r.z*2.2+1.);
+  vec3 c=mix(vec3(.02,.07,.5),vec3(.09,.26,1.),smoothstep(.02,.75,f));
+  c=mix(c,vec3(.25,.72,1.),pow(g,4.)*f*.8);
+  c=mix(c,vec3(.42,.16,.98),pow(1.-g,3.)*f*.62);
+  vec3 L=normalize(vec3(-.62,.72,.5)),R=reflect(vec3(0.,0.,-1.),n);
+  c*=.55+.72*max(dot(n,L),0.);
+  c+=vec3(.75,.87,1.)*pow(max(dot(R,L),0.),30.)*.5;
+  float bar=smoothstep(.1,.0,abs(R.y+.62)-.05)*smoothstep(.75,.2,abs(R.x-.35));c+=vec3(.35,.6,1.)*bar*.32;
+  float fr=pow(1.-n.z,2.4);
+  vec3 ir=.5+.5*cos(6.283*(vec3(.62,.42,.1)+n.y*.35+n.x*.2+t*.03));
+  c+=mix(vec3(.2,.55,1.),ir*vec3(.7,.75,1.),.4)*fr*(.25+.75*max(dot(n,normalize(vec3(.7,-.5,.1))),0.));
+  c+=vec3(.5,.7,1.)*max(w,0.)*.35;
+  gl_FragColor=vec4(min(c,1.)*al,al);}`;
 const heroSun=()=>{
-  const box=$('top'),sun=$('sun'),lens=$('lens'),tilt=$('tilt');
-  let w=0,h=0,R=0,bx=0,by=0,x=0,y=0,s=calm.matches?1:0,vx=0,vy=0,vs=0,grab=null,raf=0,past=0,open=calm.matches,ready=false,seen=true;
+  const box=$('top'),sun=$('sun'),lens=$('lens'),tilt=$('tilt'),trav=$('trav'),cv=$('silk');
+  let w=0,h=0,R=0,bx=0,by=0,x=0,y=0,s=calm.matches?1:0,vx=0,vy=0,vs=0,grab=null,raf=0,past=0,open=calm.matches,ready=false;
+  let u=0,stops=[],cx=0,cy=0,cr=0,vh=innerHeight;
+  const mix2=(a,b,k)=>a+(b-a)*k,ease=k=>k*k*(3-2*k),ramp=(v,a,b)=>ease(clamp((v-a)/(b-a),0,1));
+
+  /* Расмкаш */
+  const art=(()=>{
+    const gl=cv.getContext('webgl',{alpha:true,antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:true});
+    if(!gl)return null;
+    const later=gl.getExtension('KHR_parallel_shader_compile'),kit={},queue=[];
+    const make=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return o};
+    const vert=make(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}');
+    const build=(a,b)=>{const P=gl.createProgram();gl.attachShader(P,vert);gl.attachShader(P,make(gl.FRAGMENT_SHADER,FRAG(a,b)));gl.bindAttribLocation(P,0,'a');gl.linkProgram(P);return kit[a+'-'+b]={P,ok:0}};
+    const settle=e=>{e.ok=gl.getProgramParameter(e.P,gl.LINK_STATUS)?1:-1;e.U={};['t','k','px','dr','h','M'].forEach(k=>e.U[k]=gl.getUniformLocation(e.P,k));return e.ok>0};
+    const ready2=(a,b)=>{const e=kit[a+'-'+b];if(!e)return null;if(!e.ok&&(!later||gl.getProgramParameter(e.P,later.COMPLETION_STATUS_KHR)))settle(e);return e.ok>0?e:null};
+    if(!settle(build(0,0)))return null;
+    gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,2,gl.FLOAT,false,0,0);
+    /* Андозаи расм аз калонии шакл вобаста аст; дар компютери суст паст мешавад */
+    const SIZES=[720,560,420,300,220];let top=0,size=0,T=8,hx=0,hy=0,age=9,boost=0,mx=0,my=0,ax=0,ay=0,prev=0,slow=0,still=false,born=performance.now(),made=0;
+    const draw=()=>{
+      const want=cr*2*REACH*Math.min(devicePixelRatio||1,1.5);let n=top;while(n<SIZES.length-1&&SIZES[n+1]>=want*.95)n++;
+      if(size!==SIZES[n]){size=SIZES[n];cv.width=cv.height=size;gl.viewport(0,0,size,size)}
+      const i=Math.min(u|0,stops.length-2),f=u-i,a=stops[i],b=stops[i+1],k=i>=0?ramp(f,.22,.8):0;
+      const yaw=(i>=0?mix2(a.yaw,b.yaw,k)+ease(f)*6.2832:0)+Math.sin(T*.55)*.38+mx,pit=(i>=0?mix2(a.pit,b.pit,k):0)+Math.sin(T*.43+1)*.16+my;
+      const e0=k>.001&&ready2(a.form,b.form)||i>0&&ready2(a.form,b.form)||kit['0-0'],U=e0.U;gl.useProgram(e0.P);
+      const c=Math.cos(yaw),d=Math.sin(yaw),e=Math.cos(pit),g=Math.sin(pit);
+      gl.uniform1f(U.t,T);gl.uniform1f(U.k,k);gl.uniform1f(U.px,2.6*REACH/size);
+      gl.uniform1f(U.dr,calm.matches?0:Math.max(0,1-u*5));gl.uniform3f(U.h,hx,hy,age);
+      gl.uniformMatrix3fv(U.M,false,[c,0,d,d*g,e,-c*g,-d*e,g,c*e]);
+      gl.drawArrays(gl.TRIANGLES,0,3)};
+    cv.addEventListener('webglcontextlost',e=>{e.preventDefault();still=true;document.documentElement.classList.remove('gl');trav.style.display='none'});
+    return{draw,prepare(){stops.forEach((e,i)=>{const b=stops[i+1];if(b&&!queue.some(q=>q[0]===e.form&&q[1]===b.form))queue.push([e.form,b.form])})},hit(a,b){hx=a;hy=b;age=0},lean(a,b){ax=a;ay=b},stir(v){boost=Math.min(7,boost+v)},
+      step(now,moving){
+        const dt=now-prev;if(dt<(moving&&top<2?14:30))return;prev=now;
+        if(made<queue.length&&now-born>900&&(later||!moving)){build(...queue[made++]);prev=performance.now()}
+        if(dt<1000&&now-born>5000){slow=dt>70?slow+1:Math.max(0,slow-.15);if(slow>9){slow=0;top<SIZES.length-1?top++:still=true}}
+        if(still&&!moving)return;
+        const q=Math.min(dt,60)/1000;T+=q*(1+boost);boost*=.94;age+=q;mx+=(ax-mx)*.08;my+=(ay-my)*.08;draw()}};
+  })();
+  if(art)document.documentElement.classList.add('gl');
+
+  /* Истгоҳҳо: шакл дар кадом ҷои саҳифа меистад. Ҷойҳо холӣ интихоб шудаанд, то матн хонда шавад */
+  const at0=e=>{let a=0,b=0,o=e;while(o){a+=o.offsetLeft;b+=o.offsetTop;o=o.offsetParent}return{l:a,t:b,w:e.offsetWidth,h:e.offsetHeight}};
+  const plan=()=>{
+    const small=w<=860,q=x=>at0(document.querySelector(x)),L=[{form:FORM.ball,yaw:0,pit:0}];
+    const add=(form,x,y,r,yaw=0,pit=0)=>L.push({form:FORM[form],x,y,r,yaw,pit});
+    const g=q('#stage'),p=q('#projects .head h2'),v=q('.strips'),c=q('#services h2'),i=q('.iso'),o=q('.code'),r=q('.rhead'),f=q('.faq .side'),fh=q('.faq h2'),k=q('.ask'),kh=q('.ask h2');
+    add('ring',w/2,g.t+g.h*(small?.4:.4),small?w*.44:Math.min(w*.225,300),.35,.5);
+    add('cube',w*(small?.86:.8),p.t+(small?p.h*.4:p.h*.62),small?44:88,.7,.5);
+    add('drops',w*.5,v.t+v.h/2,small?70:125);
+    add('gem',w*(small?.84:.83),c.t+c.h*(small?.7:.62),small?38:125,.5,.25);
+    add('ring',i.l+i.w/2,i.t+i.h*.5,small?w*.46:Math.min(i.w*.5,290),-.5,1.02);
+    add('blob',o.l+o.w/2,o.t+o.h/2+(small?24:0),small?o.w*.43:o.w*.47);
+    add('star',w*(small?.85:.56),r.t+(small?r.h*.2:r.h*.5),small?46:92,-.3,.1);
+    small?add('drops',w*.85,fh.t+fh.h*.5,48):add('drops',f.l+f.w*.95,f.t+fh.h*.45,70);
+    small?add('mark',w*.8,k.t+k.h-74,62,-.35,.1):add('mark',w*.87,kh.t+kh.h*.5,Math.min(w*.1,150),-.45,.12);
+    const m=document.querySelector('.mega').getBoundingClientRect();
+    add('ball',m.left+m.width*266/320,m.top+scrollY+m.height*207/244,m.width*33/320);
+    const max=document.documentElement.scrollHeight-vh;let was=0;
+    L.forEach((e,i)=>{e.s=i?Math.min(Math.max(e.y-vh*.5,was+60),max-(L.length-1-i)*60-4):0;was=e.s});stops=L;art?.prepare();
+  };
+  const goal=()=>{ /* дар истгоҳ каме меистад, баъд ба поён мепарад */
+    if(calm.matches||!stops.length)return 0;const S=scrollY;let i=0;while(i<stops.length-2&&S>=stops[i+1].s)i++;
+    const gap=stops[i+1].s-stops[i].s,rest=Math.min(gap*.3,vh*.26),from=i?rest:Math.min(rest,vh*.08);
+    return i+clamp((S-stops[i].s-from)/Math.max(1,gap-rest-from),0,1)};
+
   /* Танҳо transform иваз мешавад: браузер ҳеҷ чизро аз нав намекашад */
-  const paint=()=>{const k=Math.max(s,.001);
-    sun.style.transform=`translate3d(${(x-R).toFixed(2)}px,${(y-R).toFixed(2)}px,0) scale(${k.toFixed(4)})`;
-    lens.style.transform=`translate3d(${(R-x/k).toFixed(2)}px,${(R-y/k).toFixed(2)}px,0) scale(${(1/k).toFixed(4)})`};
+  const paint=()=>{
+    const i=Math.max(0,Math.min(u|0,stops.length-2)),f=stops.length?u-i:0,e=ease(f),a=i?stops[i]:{x,y,r:R*s},b=stops[i+1]||a;
+    cx=mix2(a.x,b.x,e)+Math.sin(f*Math.PI)*(i%2?1:-1)*w*.035;cy=mix2(a.y,b.y,e);
+    /* Дар ду роҳ шакл аз болои матн мегузарад: он ҷо хурд ва шаффоф мешавад, то матн хонда шавад */
+    const over=i===0||(w<=860&&i===5),veil=over?ramp(f,.1,.3)*(1-ramp(f,.74,.92)):0;
+    cr=mix2(a.r,b.r,e)*(1-Math.sin(f*Math.PI)*(over?.55:.42));if(art)cv.style.opacity=(1-veil*.74).toFixed(3);
+    if(art)trav.style.transform=`translate3d(${(cx-R*REACH).toFixed(2)}px,${(cy-scrollY-R*REACH).toFixed(2)}px,0) scale(${Math.max(cr/R,.001).toFixed(4)})`;
+    if(u<1){const k=Math.max(cr/R,.001);
+      sun.style.transform=`translate3d(${(cx-R).toFixed(2)}px,${(cy-R).toFixed(2)}px,0) scale(${k.toFixed(4)})`;
+      lens.style.transform=`translate3d(${(R-cx/k).toFixed(2)}px,${(R-cy/k).toFixed(2)}px,0) scale(${(1/k).toFixed(4)})`}
+    sun.style.opacity=art?1-ramp(u,.16,.34):1};
   const run=now=>{
+    raf=0;if(document.hidden)return;raf=requestAnimationFrame(run);
     const k=Math.min(2.5,(now-past)/16.7||1),aim=grab?1.05:1;past=now;
     if(!grab){vx=(vx+(bx-x)*.03*k)*.82**k;vy=(vy+(by-y)*.03*k)*.82**k;x+=vx*k;y+=vy*k}
-    vs=(vs+(aim-s)*.035*k)*.8**k;s+=vs*k;paint();
-    const busy=grab||Math.abs(vx)+Math.abs(vy)>.03||Math.abs(vs)>.0002||Math.abs(bx-x)+Math.abs(by-y)>.4||Math.abs(aim-s)>.001;
-    raf=busy&&seen&&!document.hidden?requestAnimationFrame(run):0;
+    vs=(vs+(aim-s)*.035*k)*.8**k;s+=vs*k;
+    const to=art?goal():0,d=to-u;if(Math.abs(d)>2.5)u=to-Math.sign(d)*1.2;else u+=Math.abs(d)<.0008?d:d*(1-.87**k);
+    paint();
+    const y0=cy-scrollY;if(art&&y0>-cr*1.4&&y0<vh+cr*1.4&&!document.querySelector('dialog[open]'))art.step(now,Math.abs(d)>.002);
   };
-  const go=()=>{if(!open)return;if(calm.matches){if(!grab){x=bx;y=by}s=1;paint()}else if(!raf){past=performance.now();raf=requestAnimationFrame(run)}};
+  const go=()=>{if(!open)return;if(calm.matches){if(!grab){x=bx;y=by}s=1;paint();art?.draw()}else if(!raf){past=performance.now();raf=requestAnimationFrame(run)}};
   const fitSun=new ResizeObserver(()=>{
-    w=box.clientWidth;h=box.clientHeight;const small=w<=860;
+    w=box.clientWidth;h=box.clientHeight;vh=innerHeight;const small=w<=860;
     R=Math.round(small?Math.min(w*.6,h*.3):Math.min(w*.27,h*.42));bx=w*(small?.74:.775);by=h*(small?.36:.48);
-    sun.style.width=sun.style.height=2*R+'px';lens.style.width=w+'px';lens.style.height=h+'px';
-    if(!ready){ready=true;x=bx;y=by;paint();sun.style.visibility='visible';
+    sun.style.width=sun.style.height=2*R+'px';lens.style.width=w+'px';lens.style.height=h+'px';trav.style.width=trav.style.height=2*R*REACH+'px';
+    plan();
+    if(!ready){ready=true;x=bx;y=by;paint();sun.style.visibility=trav.style.visibility='visible';
       if(!open)setTimeout(()=>{open=true;go()},450)} /* доира аз нуқта калон мешавад */
-    else if(open)go();
-  });fitSun.observe(box);
-  /* Абрешими зинда дар дохили доира: шейдери хурд, 30 кадр, танҳо вақте ки доира намоён аст */
-  const silk=(()=>{
-    const c=$('silk'),gl=c.getContext('webgl',{alpha:false,antialias:false,powerPreference:'low-power',failIfMajorPerformanceCaveat:true});
-    if(!gl)return{wake(){},hit(){},lean(){},stir(){}};
-    const make=(type,src)=>{const o=gl.createShader(type);gl.shaderSource(o,src);gl.compileShader(o);return o},P=gl.createProgram();
-    gl.attachShader(P,make(gl.VERTEX_SHADER,'attribute vec2 a;varying vec2 p;void main(){p=a;gl_Position=vec4(a,0.,1.);}'));
-    gl.attachShader(P,make(gl.FRAGMENT_SHADER,`precision highp float;varying vec2 p;uniform float t;uniform vec2 m;uniform vec3 h;
-void main(){
-  float z=sqrt(max(0.,1.-dot(p,p)));vec3 n=vec3(p,z);
-  vec2 d=p-h.xy;float l=length(d)+.001,w=sin(l*20.-h.z*11.)*exp(-l*1.3-h.z*1.7)*smoothstep(0.,.25,h.z*1.5+.1-l);
-  n=normalize(n+vec3(d/l*w*.55,0.));
-  float a=t*.16+m.x,b=.35+m.y;vec3 q=n;
-  q.xz=mat2(cos(a),sin(a),-sin(a),cos(a))*q.xz;q.yz=mat2(cos(b),sin(b),-sin(b),cos(b))*q.yz;q*=1.35;
-  for(int i=1;i<5;i++){float k=float(i);q+=.62/k*sin(k*1.55*q.yzx+t*.32+k*1.7);}
-  float f=.5+.5*sin(q.x*1.7+q.y*2.1),g=.5+.5*sin(q.y*2.6+q.z*2.2+1.);
-  vec3 c=mix(vec3(.03,.09,.55),vec3(.1,.27,1.),smoothstep(.02,.75,f));
-  c=mix(c,vec3(.33,.62,1.),pow(g,4.)*f*.72);
-  c=mix(c,vec3(.36,.16,.95),pow(1.-g,3.)*f*.55);
-  vec3 L=normalize(vec3(-.62,.72,.5));float s=max(dot(n,L),0.);
-  c*=.58+.7*s;
-  c+=vec3(.75,.87,1.)*pow(max(dot(reflect(-L,n),vec3(0.,0.,1.)),0.),26.)*.5;
-  float e=pow(1.-z,2.6);c+=vec3(.2,.5,1.)*e*(.22+.75*max(dot(n,normalize(vec3(.7,-.6,.1))),0.));
-  c+=vec3(.5,.7,1.)*max(w,0.)*.35;
-  gl_FragColor=vec4(c,1.);}`));
-    gl.linkProgram(P);if(!gl.getProgramParameter(P,gl.LINK_STATUS))return{wake(){},hit(){},lean(){},stir(){}};
-    gl.useProgram(P);gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);
-    gl.enableVertexAttribArray(0);gl.bindAttribLocation(P,0,'a');gl.vertexAttribPointer(gl.getAttribLocation(P,'a'),2,gl.FLOAT,false,0,0);
-    const [ut,um,uh]=['t','m','h'].map(k=>gl.getUniformLocation(P,k));
-    let T=8,mx=0,my=0,ax=0,ay=0,hx=0,hy=0,age=9,boost=0,id=0,prev=0,slow=0,off=false;
-    const draw=()=>{gl.uniform1f(ut,T);gl.uniform2f(um,mx,my);gl.uniform3f(uh,hx,hy,age);gl.drawArrays(gl.TRIANGLES,0,3)};
-    const step=now=>{id=0;if(!seen||document.hidden||off)return;id=requestAnimationFrame(step);
-      const dt=now-prev;if(dt<30)return;prev=now;
-      if(dt<1000){slow=dt>90?slow+1:Math.max(0,slow-.2);if(slow>14){off=true;age=9;draw();return}} /* компютери хеле суст: расми беҳаракат */
-      const q=Math.min(dt,60)/1000;T+=q*(1+boost);boost*=.94;age+=q;mx+=(ax-mx)*.08;my+=(ay-my)*.08;draw()};
-    draw();c.classList.add('on');
-    c.addEventListener('webglcontextlost',e=>{e.preventDefault();off=true;c.classList.remove('on')});
-    return{wake(){if(!id&&!off&&!calm.matches){prev=performance.now();id=requestAnimationFrame(step)}},hit(a,b){hx=a;hy=b;age=0},lean(a,b){ax=a;ay=b},stir(v){boost=Math.min(7,boost+v)}};
-  })();silk.wake();
+    if(open)go();
+  });fitSun.observe(box);fitSun.observe(document.querySelector('main'));
+  if(calm.matches)addEventListener('scroll',paint,{passive:true});
   const at=e=>[e.clientX,e.clientY+scrollY];
-  const inside=(a,b)=>Math.hypot(a-x,b-y)<R*s;
+  const inside=(a,b)=>u<.05&&Math.hypot(a-x,b-y)<R*s;
   box.addEventListener('pointerdown',e=>{
     const [a,b]=at(e);if(e.button||!open||e.target.closest('a')||!inside(a,b))return;
-    silk.hit((a-x)/R,(y-b)/R);grab={dx:x-a,dy:y-b};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing';box.classList.add('pull');go();
+    art?.hit((a-x)/R,(y-b)/R);grab={dx:x-a,dy:y-b};box.setPointerCapture(e.pointerId);box.style.cursor='grabbing';box.classList.add('pull');go();
   });
   box.addEventListener('pointermove',e=>{
     const [a,b]=at(e);
-    if(grab){const nx=a+grab.dx,ny=b+grab.dy;vx=vx*.4+(nx-x)*.6;vy=vy*.4+(ny-y)*.6;silk.stir(Math.hypot(nx-x,ny-y)*.03);x=nx;y=ny;if(calm.matches)paint();return}
+    if(grab){const nx=a+grab.dx,ny=b+grab.dy;vx=vx*.4+(nx-x)*.6;vy=vy*.4+(ny-y)*.6;art?.stir(Math.hypot(nx-x,ny-y)*.03);x=nx;y=ny;if(calm.matches)paint();return}
     if(e.pointerType!=='mouse')return;
     const cur=inside(a,b)?'grab':'';if(box.style.cursor!==cur)box.style.cursor=cur;
-    if(calm.matches)return;
-    silk.lean(clamp((x-a)/R*.35,-.6,.6),clamp((b-y)/R*.3,-.5,.5));
-    tilt.style.transform=`rotateX(${clamp((y-b)/R*16,-22,22).toFixed(1)}deg) rotateY(${clamp((a-x)/R*18,-28,28).toFixed(1)}deg)`;
+    if(!calm.matches)tilt.style.transform=`rotateX(${clamp((y-b)/R*16,-22,22).toFixed(1)}deg) rotateY(${clamp((a-x)/R*18,-28,28).toFixed(1)}deg)`;
   });
+  addEventListener('pointermove',e=>{if(e.pointerType==='mouse'&&!calm.matches)art?.lean(clamp((cx-e.clientX)/w*.9,-.6,.6),clamp((cy-scrollY-e.clientY)/vh*.7,-.4,.4))},{passive:true});
   const drop2=()=>{if(!grab)return;grab=null;box.style.cursor='';box.classList.remove('pull');vx=clamp(vx,-40,40);vy=clamp(vy,-40,40);go()};
   box.addEventListener('pointerup',drop2);box.addEventListener('pointercancel',drop2);
   box.addEventListener('pointerleave',()=>{tilt.style.transform=''});
-  document.addEventListener('visibilitychange',()=>{if(!document.hidden){go();silk.wake()}});
-  const eye=new IntersectionObserver(([e])=>{seen=e.isIntersecting;$('bar').classList.toggle('solid',!seen);if(seen){go();silk.wake()}},{rootMargin:'-90px 0px 0px'});eye.observe(box);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)go()});
+  const eye=new IntersectionObserver(([e])=>$('bar').classList.toggle('solid',!e.isIntersecting),{rootMargin:'-90px 0px 0px'});eye.observe(box);
 };
 /* ---------- Логотипи 3D: ҳафт қабати векторӣ ---------- */
 document.querySelectorAll('.deep').forEach(d=>d.innerHTML=[6,5,4,3,2,1,0].map(n=>`<svg viewBox="-4 -4 328 244" style="transform:translateZ(${20-n*3.4}px)"><path d="M0 0h74l122 236h-73zM246 0h74l-77 148h-74z" fill="${n?'#071257':'#fff'}"/></svg>`).join(''));
