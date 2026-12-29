@@ -369,14 +369,14 @@ dialog[open]{animation:sheet .5s cubic-bezier(.16,1,.3,1)}
 .about h2+div{grid-column:2;align-self:start}
 .about p{font-size:clamp(24px,2.7vw,36px);font-weight:700;line-height:1.22;letter-spacing:-.03em}
 .about p+p{margin-top:22px;font-size:19px;font-weight:500;line-height:1.5;letter-spacing:0;color:var(--soft)}
-.code{grid-column:1;grid-row:1/3;perspective:1100px;position:relative;padding:70px 30px}
-.code::before{content:"";position:absolute;inset:0;background:var(--blue);border-radius:58% 42% 55% 45%/48% 60% 40% 52%}
-.code div{position:relative;border-radius:22px;background:var(--ink);box-shadow:0 40px 70px -24px #05070db3;transform:rotateY(14deg) rotateX(6deg);transition:transform .7s cubic-bezier(.2,.8,.2,1)}
-.code:hover div{transform:none}
-.code pre{margin:0;padding:32px;font:17px/1.85 Consolas,"SF Mono",Menlo,monospace;color:#dbe6ff;white-space:pre;overflow-x:auto}
-.code span{display:block;min-height:1.85em}.code b{font-weight:400;color:#8fabff}.code em{font-style:normal;color:#8ee3c8}
-.code.go2 span{animation:type .5s steps(24) backwards;animation-delay:calc(var(--i)*.24s)}
-@keyframes type{from{clip-path:inset(0 100% 0 0)}}
+/* Ду сурат: калонаш дар чап, хурдаш дар поёни матн. Шакли кабуди сайёр аз паси сурати калон мегузарад */
+.me{margin:0;position:relative;grid-column:1;grid-row:1/4;width:86%;justify-self:center}
+.me::before{content:"";position:absolute;inset:5% -13%;background:var(--blue);border-radius:58% 42% 55% 45%/48% 60% 40% 52%}
+.me span{display:block;position:relative;aspect-ratio:3/4;border-radius:32px;overflow:hidden;background:var(--ink);box-shadow:0 40px 70px -30px #05070d99}
+.me img{display:block;width:100%;height:100%;object-fit:cover;transform:scale(1.04);transition:transform .9s cubic-bezier(.16,1,.3,1)}
+.me:hover img{transform:scale(1.1)}
+.me.two{grid-column:2;grid-row:3;width:min(300px,52%);justify-self:end;margin-top:28px}
+.me.two::before{display:none}
 
 /* Саволҳо */
 .faq .wrap{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px 48px}
@@ -427,7 +427,7 @@ details p{color:var(--soft);padding-bottom:24px;max-width:62ch}
   .way ol{order:2;margin-top:0}
   .way li button{padding:16px 18px;grid-template-columns:44px minmax(0,1fr)}.way li b{font-size:42px}
   .about,.info,.way,.faq .wrap,.rows{grid-template-columns:minmax(0,1fr)}
-  .about h2,.about h2+div{grid-column:1}.code{grid-row:auto;padding:46px 16px}.code pre{padding:22px;font-size:15px}
+  .about h2,.about h2+div{grid-column:1}.me{grid-column:1;grid-row:auto;width:80%;margin-top:44px}.me.two{grid-column:1;grid-row:auto;width:46%;margin:-84px 0 0;z-index:1}.me.two span{border-radius:24px;outline:6px solid var(--paper)}
   .ask{padding-block:90px 80px}.ask .foot{margin-top:44px}.links a{padding:0 18px;gap:10px}
   .words b{font-size:20px}
   .view{padding:20px 12px}
@@ -442,7 +442,7 @@ details p{color:var(--soft);padding-bottom:24px;max-width:62ch}
 #trav canvas{position:absolute;inset:0;width:100%;height:100%}
 main .wrap,.facts,.grid,.ask .wrap{position:relative;z-index:2}
 .gl .sun{background:none;box-shadow:none;z-index:2}.gl .hero .go{z-index:3}
-.gl .ball{visibility:hidden}.gl .code::before{display:none}
+.gl .ball{visibility:hidden}.gl .me::before{display:none}
 @media print{#trav{display:none}}
 </style>
 <style id="pics"></style>
@@ -554,7 +554,8 @@ main .wrap,.facts,.grid,.ask .wrap{position:relative;z-index:2}
     <p data-t="a1">Ман вебсоз ҳастам ва дар Инстаграм корҳои худро нишон медиҳам. Аввал мефаҳмам, ки мизоҷони шумо кистанд ва дар сайт чӣ меҷӯянд, баъд ба тарҳ шурӯъ мекунам.</p>
     <p data-t="a2">Бо HTML, CSS ва JavaScript кор мекунам. Ба тоҷикӣ ва русӣ навишта метавонед.</p>
   </div>
-  <div class="code" id="code" aria-hidden="true"><div><pre><span style="--i:0"><b>const</b> site = <b>build</b>({</span><span style="--i:1">  brand: <em>'VÉRNIX'</em>,</span><span style="--i:2">  langs: [<em>'tj'</em>, <em>'ru'</em>],</span><span style="--i:3">  phone: <b>true</b>,</span><span style="--i:4">  view3d: <b>true</b></span><span style="--i:5">})</span><span style="--i:6"></span><span style="--i:7">site.<b>open</b>()</span></pre></div></div>
+  <figure class="me"><span><img src="img/me-1.webp" width="748" height="1000" loading="lazy" alt="Вебсоз сари миз дар қаҳвахона"></span></figure>
+  <figure class="me two"><span><img src="img/me-2.webp" width="748" height="1000" loading="lazy" alt="Гаражи торик бо ду мошин"></span></figure>
 </div></section>
 
 <section class="reviews band" id="reviews"><div class="wrap">
@@ -1040,13 +1041,13 @@ const heroSun=()=>{
   const plan=()=>{
     const small=w<=860,q=x=>at0(document.querySelector(x)),L=[{form:FORM.ball,yaw:0,pit:0}];
     const add=(form,x,y,r,yaw=0,pit=0)=>L.push({form:FORM[form],x,y,r,yaw,pit});
-    const g=q('#stage'),p=q('#projects .head h2'),v=q('.strips'),c=q('#services h2'),i=q('.iso'),o=q('.code'),r=q('.rhead'),f=q('.faq .side'),fh=q('.faq h2'),k=q('.ask'),kh=q('.ask h2');
+    const g=q('#stage'),p=q('#projects .head h2'),v=q('.strips'),c=q('#services h2'),i=q('.iso'),o=q('.me'),r=q('.rhead'),f=q('.faq .side'),fh=q('.faq h2'),k=q('.ask'),kh=q('.ask h2');
     add('ring',w/2,g.t+g.h*(small?.4:.4),small?w*.44:Math.min(w*.225,300),.35,.5);
     add('cube',w*(small?.86:.8),p.t+(small?p.h*.4:p.h*.62),small?44:88,.7,.5);
     add('drops',w*.5,v.t+v.h/2,small?70:125);
     add('gem',w*(small?.84:.83),c.t+c.h*(small?.7:.62),small?38:125,.5,.25);
     add('ring',i.l+i.w/2,i.t+i.h*.5,small?w*.46:Math.min(i.w*.5,290),-.5,1.02);
-    add('blob',o.l+o.w/2,o.t+o.h/2+(small?24:0),small?o.w*.43:o.w*.47);
+    add('blob',o.l+o.w/2,o.t+o.h/2,small?o.w*.6:Math.min(o.w*.66,o.l+o.w/2));
     add('star',w*(small?.85:.56),r.t+(small?r.h*.2:r.h*.5),small?46:92,-.3,.1);
     small?add('drops',w*.85,fh.t+fh.h*.5,48):add('drops',f.l+f.w*.95,f.t+fh.h*.45,70);
     small?add('mark',w*.8,k.t+k.h-74,62,-.35,.1):add('mark',w*.87,kh.t+kh.h*.5,Math.min(w*.1,150),-.45,.12);
@@ -1119,7 +1120,7 @@ document.querySelectorAll('.deep').forEach(d=>d.innerHTML=[6,5,4,3,2,1,0].map(n=
 const reveal=()=>{
   if(calm.matches)return;
   const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);e.target.classList.add('in')}),{rootMargin:'0px 0px -9% 0px'});
-  document.querySelectorAll('h2,.query,.total,.rnav,.rev,.title .lead,.pill,.head .lead,.rows>div,.way li,.iso,.faq details,.about h2+div,.code,.ask .foot,.ball,.finale .word').forEach(e=>{
+  document.querySelectorAll('h2,.query,.total,.rnav,.rev,.title .lead,.pill,.head .lead,.rows>div,.way li,.iso,.faq details,.about h2+div,.me,.ask .foot,.ball,.finale .word').forEach(e=>{
     if(e.closest('dialog'))return;
     if(!e.matches('.pill,.ball,.word'))e.classList.add('rv');
     if(e.matches('.rows>div,.way li,.faq details'))e.style.setProperty('--late',`${[...e.parentNode.children].indexOf(e)*70}ms`);
@@ -1135,7 +1136,6 @@ const reveal=()=>{
 };
 /* Саҳифаҳо дар дохили ноутбук ва телефон танҳо вақте ҳаракат мекунанд, ки корт намоён аст */
 const play=new IntersectionObserver(es=>es.forEach(e=>e.target.classList.toggle('on',e.isIntersecting)),{threshold:.45});
-const typing=new IntersectionObserver(([e])=>{if(e.isIntersecting){typing.disconnect();$('code').classList.add('go2')}},{threshold:.4});typing.observe($('code'));
 /* Дар меню бахши ҳозира нишон дода мешавад */
 const links=[...document.querySelectorAll('#menu a')];
 const spy=new IntersectionObserver(es=>es.forEach(e=>{const a=links.find(l=>l.hash==='#'+e.target.id);if(e.isIntersecting)a.setAttribute('aria-current','true');else a.removeAttribute('aria-current')}),{rootMargin:'-45% 0px -54% 0px'});
@@ -1163,6 +1163,8 @@ const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({...state}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 }
+/* Дар дохили Telegram (тугмаи Open): саҳифаро пурра мекушояд ва намегузорад, ки ҳангоми поён рафтан пӯшида шавад */
+if(location.hash.includes('tgWebApp')){const s=document.createElement('script');s.src='https://telegram.org/js/telegram-web-app.js';s.onload=()=>{const a=window.Telegram?.WebApp;if(!a)return;a.ready();a.expand();try{a.disableVerticalSwipes()}catch{}try{a.setHeaderColor('#f3f5fb')}catch{}};document.head.append(s)}
 </script>
 </body>
 </html>
